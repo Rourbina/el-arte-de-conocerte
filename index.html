@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El arte de conocerte</title>
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+<link rel="stylesheet" href="style.css?v=17">
+<script src="script.js?v=17" defer></script>
 </head>
 <body>
 <main>
@@ -14,7 +14,7 @@
 <button aria-expanded="false" type="button">
 <span class="sobre" aria-hidden="true">
 <span class="tapa"></span>
-<span class="papel"><i>♡</i>Para vos</span>
+<span class="papel"><i>♡</i>Para ti</span>
 <span class="frente"></span>
 <span class="sello">♥</span>
 </span>
@@ -24,21 +24,20 @@
 <dialog aria-labelledby="saludo">
   <article>
     <div aria-hidden="true" class="adorno">❧</div>
-    <h2 id="saludo">Hola, vos…</h2>
-    <p>Podría preguntarte «¿cómo estuvo tu día?», pero me da más curiosidad saber qué canción cantarías a todo pulmón si nadie te escuchara.</p>
-    <p>Me gustan esos detalles que se descubren cuando una conversación se alarga sin querer. Y con vos, la verdad, tengo ganas de que se alargue.</p>
-    <p>Por eso te preparé unas preguntas. Respondé solo las que te den ganas. Al final podés guardártelas o compartirlas conmigo por WhatsApp.</p>
-    <p class="firma">¿Me contás un poquito de vos? ♡</p>
+    <h2 id="saludo">Quiero conocerte más ♡</h2>
+    <p class="firma">Hay muchas cosas que todavía no sé de ti, pero me encantaría descubrirlas.</p>
+    <p>Quiero conocer un poquito más de ti, descubrir las cosas que te hacen feliz y aprender esos pequeños detalles que te hacen especial.</p>
+    <p>No hay respuestas incorrectas. Responde lo que te apetezca. Al final, tú decides si quieres compartir tus respuestas por WhatsApp.</p>
     <form method="dialog" class="fila">
       <button class="sec" value="cerrar">Volver al sobre</button>
       <button type="button" class="volver" id="inicio" autofocus>Empezar →</button>
     </form>
   </article>
   <article hidden id="quiz">
-    <small id="paso"></small>
+    <div id="grupo"></div><small id="paso"></small>
     <progress aria-label="Progreso"></progress>
     <h2 id="pregunta" tabindex="-1"></h2>
-    <textarea aria-labelledby="pregunta" maxlength="400" rows="4" placeholder="Escribí lo que te nazca…" autocomplete="off"></textarea>
+    <div id="opciones" role="group" aria-labelledby="pregunta"></div><textarea aria-labelledby="pregunta" maxlength="400" rows="4" placeholder="Escribe lo que te nazca…" autocomplete="off"></textarea>
     <div class="fila">
       <button class="sec" id="atras">← Atrás</button>
       <button class="volver" id="avanzar">Saltar</button>
@@ -46,12 +45,11 @@
   </article>
   <article hidden id="fin">
     <div class="adorno" aria-hidden="true">♡</div>
-    <h2 tabindex="-1">Gracias por llegar hasta acá ♡</h2>
-    <p>Me quedé con ganas de seguir la charla. Ahora te toca a vos preguntarme lo que querás.</p>
+    <h2 tabindex="-1">Gracias por permitirme conocer un poquito más de tu mundo. 🌹</h2>
     <p id="estado"></p>
     <section id="compartir" hidden>
       <details><summary>Ver el mensaje</summary><pre id="mensaje"></pre></details>
-      <p class="nota">Si querés compartirlo, elegí el chat en WhatsApp y confirmá el envío ahí.</p>
+      <p class="nota">Si quieres compartirlo, elige el chat en WhatsApp y confirma el envío ahí.</p>
       <a id="wa" target="_blank" rel="noopener noreferrer">Abrir WhatsApp ↗</a>
       <button type="button" class="sec" id="copiar">Copiar mensaje</button>
       <span role="status" id="aviso"></span>

@@ -23,13 +23,65 @@ carta.addEventListener('close', () => {
   boton.focus();
 });
 const preguntas = [
-  '¿Qué canción cantarías a todo pulmón si nadie te escuchara?',
-  '¿Qué cosa chiquita te alegra el día sin falta?',
-  'Si mañana tuvieras la tarde libre, ¿dónde te gustaría perderte un rato?',
-  '¿Qué tema te hace hablar durante horas sin mirar el reloj?',
-  '¿Qué detalle te hace sentir que alguien de verdad te escucha?',
-  'Si saliéramos a pasear, ¿qué plan te sacaría una sonrisa?'
+  '¿Cuál es tu color favorito?',
+  '¿Cuál es tu comida favorita?',
+  '¿Cuál es tu postre favorito?',
+  '¿Cuáles son tus flores favoritas?',
+  '¿Cuál es tu canción favorita?',
+  '¿Qué película o serie podrías ver mil veces?',
+  '¿Qué pequeño detalle te hace feliz?',
+  '¿Qué cosas no te gustan?',
+  '¿Cómo sería tu día perfecto?',
+  '¿Cuál es uno de tus mayores sueños?',
+  '¿Cómo sería tu cita ideal?',
+  '¿Qué detalles valoras más de una persona?',
+  '¿Qué cualidades te atraen de una persona?',
+  '¿Prefieres las sorpresas o los planes organizados?',
+  '¿Cuál fue tu primera impresión de mí?',
+  '¿Hay algún lugar al que te gustaría que fuéramos juntos?',
+  '¿Qué te gustaría conocer de mí?'
 ];
+const grupos = ['🌷 Sobre tus gustos','✨ Tu personalidad','💕 Un poquito más romántico','🙈 Preguntas con un toque coqueto'];
+const opciones = {
+  10: ['Una cena bonita','Un picnic al atardecer','Una noche de películas','Una aventura improvisada','Una salida a la playa'],
+  11: ['Las palabras bonitas','El tiempo de calidad','Los pequeños regalos','Los abrazos','Las acciones y el apoyo'],
+  13: ['Las sorpresas','Los planes organizados','Un poquito de ambos']
+};
+function dibujarOpciones(){
+  const lista = buscar('#opciones');
+  lista.replaceChildren();
+  const items = opciones[indice];
+  campo.hidden = !!items;
+  lista.hidden = !items;
+  if (!items) return;
+  const multiple = indice === 11;
+  const pista = document.createElement('div');
+  pista.textContent = multiple ? 'Puedes elegir varias opciones.' : 'Elige una opción.';
+  lista.append(pista);
+  for(const texto of items){
+    const fila = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = multiple ? 'checkbox' : 'radio';
+    input.name = 'eleccion';
+    input.value = texto;
+    input.checked = respuestas[indice].split(', ').includes(texto);
+    input.onchange = () => {
+      respuestas[indice] = Array.from(lista.querySelectorAll(':checked'), el=>el.value).join(', ');
+      rotulo();
+    };
+    fila.append(input,texto);
+    lista.append(fila);
+  }
+  const limpiar = document.createElement('button');
+  limpiar.className = 'sec';
+  limpiar.textContent = 'Quitar selección';
+  limpiar.onclick = () => {
+    lista.querySelectorAll('input').forEach(el=>el.checked=false);
+    respuestas[indice] = '';
+    rotulo();
+  };
+  lista.append(limpiar);
+}
 const respuestas = preguntas.map(() => '');
 const buscar = selector => carta.querySelector(selector);
 const bienvenida = buscar('article');
@@ -42,7 +94,7 @@ let indice = 0;
 barra.max = preguntas.length;
 
 function rotulo() {
-  siguiente.textContent = !campo.value.trim() ? 'Saltar' :
+  siguiente.textContent = !respuestas[indice].trim() ? 'Saltar' :
     indice === preguntas.length - 1 ? 'Terminar' : 'Siguiente →';
 }
 
@@ -63,7 +115,7 @@ function ir(posicion) {
     const total = respuestas.filter(r => r.trim()).length;
     buscar('#estado').textContent = total
       ? 'Respuestas completas: ' + total + ' de ' + preguntas.length + '. Se borran al recargar o cerrar la página. No se envió nada.'
-      : 'No dejaste respuestas. Podés volver a las preguntas cuando querás.';
+      : 'No dejaste respuestas. Puedes volver a las preguntas cuando quieras.';
     prepararMensaje();
     return mostrar(fin);
   }
@@ -72,7 +124,9 @@ function ir(posicion) {
   barra.value = indice + 1;
   buscar('#paso').textContent = 'PREGUNTA ' + barra.value + ' DE ' + preguntas.length;
   buscar('#pregunta').textContent = preguntas[indice];
+  buscar('#grupo').textContent = grupos[indice<6 ? 0 : indice<10 ? 1 : indice<14 ? 2 : 3];
   campo.value = respuestas[indice];
+  dibujarOpciones();
   rotulo();
   mostrar(quiz, sentido);
 }
@@ -132,7 +186,7 @@ reducir.addEventListener('change',limpiarAdornos);
 function entrada(panel, sentido) {
   limpiarAdornos();
   if (reducir.matches || !carta.open) return;
-  const piezas = panel === quiz ? [buscar('#pregunta'),campo] : [panel];
+  const piezas = panel === quiz ? [buscar('#pregunta'),campo.hidden ? buscar('#opciones') : campo] : [panel];
   for (const pieza of piezas) {
     pieza.getAnimations().forEach(a=>a.cancel());
     pieza.animate([{opacity:.25,transform:'translateX(' + sentido * 12 + 'px)'},{opacity:1,transform:'none'}],
@@ -172,6 +226,6 @@ buscar('#copiar').onclick = async () => {
     const seleccion = window.getSelection();
     seleccion.removeAllRanges();
     seleccion.addRange(rango);
-    buscar('#aviso').textContent = 'Seleccioné el mensaje para que lo copiés.';
+    buscar('#aviso').textContent = 'Seleccioné el mensaje para que lo copies.';
   }
 };
