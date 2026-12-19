@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El arte de conocerte</title>
-<link rel="stylesheet" href="style.css?v=17">
-<script src="script.js?v=17" defer></script>
+<link rel="stylesheet" href="style.css?v=18">
+<script src="script.js?v=18" defer></script>
 </head>
 <body>
 <main>
@@ -46,11 +46,10 @@
   <article hidden id="fin">
     <div class="adorno" aria-hidden="true">♡</div>
     <h2 tabindex="-1">Gracias por permitirme conocer un poquito más de tu mundo. 🌹</h2>
-    <p id="estado"></p>
-    <section id="compartir" hidden>
+    <section id="compartir">
+      <a id="wa" aria-disabled="true" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp ↗</a>
+      <p id="estado"></p>
       <details><summary>Ver el mensaje</summary><pre id="mensaje"></pre></details>
-      <p class="nota">Si quieres compartirlo, elige el chat en WhatsApp y confirma el envío ahí.</p>
-      <a id="wa" target="_blank" rel="noopener noreferrer">Abrir WhatsApp ↗</a>
       <button type="button" class="sec" id="copiar">Copiar mensaje</button>
       <span role="status" id="aviso"></span>
     </section>

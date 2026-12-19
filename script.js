@@ -114,8 +114,8 @@ function ir(posicion) {
   if (posicion === preguntas.length) {
     const total = respuestas.filter(r => r.trim()).length;
     buscar('#estado').textContent = total
-      ? 'Respuestas completas: ' + total + ' de ' + preguntas.length + '. Se borran al recargar o cerrar la página. No se envió nada.'
-      : 'No dejaste respuestas. Puedes volver a las preguntas cuando quieras.';
+      ? 'Respuestas: ' + total + ' de ' + preguntas.length + '. Elige el chat y confirma el envío en WhatsApp. Si recargas la página, se borran tus respuestas.'
+      : 'Responde al menos una pregunta para activar el botón de WhatsApp.';
     prepararMensaje();
     return mostrar(fin);
   }
@@ -139,7 +139,7 @@ campo.addEventListener('input', () => {
 buscar('#inicio').onclick = () => ir(indice);
 buscar('#atras').onclick = () => ir(indice - 1);
 siguiente.onclick = () => ir(indice + 1);
-buscar('#revisar').onclick = () => ir(preguntas.length - 1);
+buscar('#revisar').onclick = () => ir(respuestas.some(r => r.trim()) ? preguntas.length - 1 : 0);
 carta.addEventListener('close', () => {
   buscar('#inicio').textContent = indice ? 'Continuar →' : 'Empezar →';
   mostrar(bienvenida);
@@ -200,7 +200,9 @@ function entrada(panel, sentido) {
 function prepararMensaje() {
   const partes = respuestas.flatMap((valor,i) =>
     valor.trim() ? [preguntas[i] + '\n' + valor.trim()] : []);
-  buscar('#compartir').hidden = !partes.length;
+  buscar('#wa').setAttribute('aria-disabled', String(!partes.length));
+  buscar('details').hidden = buscar('#copiar').hidden = !partes.length;
+  buscar('#revisar').textContent = partes.length ? '← Revisar' : 'Responder ahora';
   buscar('details').open = false;
   buscar('#aviso').textContent = '';
   const mensaje = partes.length ? ['El arte de conocerte 💌', ...partes].join('\n\n') : '';

@@ -79,3 +79,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.45 Georgia}
 #opciones input{accent-color:#9a3454;width:17px;height:17px;flex:none;margin:0}
 #opciones .sec{margin:4px 0 0;font:14px 'Segoe UI',sans-serif}
 #opciones:not([hidden])~.fila{margin-top:4px}
+
+#wa[aria-disabled="true"]{background:#615d60;cursor:not-allowed}
+#wa{padding:13px 6px}
+#fin .adorno{font-size:24px}
