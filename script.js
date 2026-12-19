@@ -1,0 +1,177 @@
+const boton = document.querySelector('button');
+const accion = boton.querySelector('.accion');
+boton.addEventListener('click', () => {
+  const abrir = boton.getAttribute('aria-expanded') !== 'true';
+  boton.setAttribute('aria-expanded', String(abrir));
+  accion.textContent = abrir ? 'Cerrar el sobre' : 'Abrir el sobre';
+});
+const carta = document.querySelector('dialog');
+let espera;
+boton.setAttribute('aria-haspopup','dialog');
+boton.addEventListener('click', () => {
+  clearTimeout(espera);
+  if (boton.getAttribute('aria-expanded') === 'true') {
+    espera = setTimeout(() => {
+      carta.showModal();
+      carta.scrollTop = 0;
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1450);
+  }
+});
+carta.addEventListener('close', () => {
+  boton.setAttribute('aria-expanded', 'false');
+  accion.textContent = 'Abrir el sobre';
+  boton.focus();
+});
+const preguntas = [
+  '¿Qué canción cantarías a todo pulmón si nadie te escuchara?',
+  '¿Qué cosa chiquita te alegra el día sin falta?',
+  'Si mañana tuvieras la tarde libre, ¿dónde te gustaría perderte un rato?',
+  '¿Qué tema te hace hablar durante horas sin mirar el reloj?',
+  '¿Qué detalle te hace sentir que alguien de verdad te escucha?',
+  'Si saliéramos a pasear, ¿qué plan te sacaría una sonrisa?'
+];
+const respuestas = preguntas.map(() => '');
+const buscar = selector => carta.querySelector(selector);
+const bienvenida = buscar('article');
+const quiz = buscar('#quiz');
+const fin = buscar('#fin');
+const campo = buscar('textarea');
+const barra = buscar('progress');
+const siguiente = buscar('#avanzar');
+let indice = 0;
+barra.max = preguntas.length;
+
+function rotulo() {
+  siguiente.textContent = !campo.value.trim() ? 'Saltar' :
+    indice === preguntas.length - 1 ? 'Terminar' : 'Siguiente →';
+}
+
+function mostrar(panel, sentido = 1) {
+  for (const parte of [bienvenida, quiz, fin]) parte.hidden = parte !== panel;
+  entrada(panel, sentido);
+  const titulo = panel.querySelector('h2');
+  carta.setAttribute('aria-labelledby', titulo.id);
+  if (carta.open) {
+    (panel === bienvenida ? buscar('#inicio') : titulo).focus({preventScroll:true});
+    carta.scrollTop = 0;
+  }
+}
+
+function ir(posicion) {
+  if (posicion < 0) return mostrar(bienvenida);
+  if (posicion === preguntas.length) {
+    const total = respuestas.filter(r => r.trim()).length;
+    buscar('#estado').textContent = total
+      ? 'Respuestas completas: ' + total + ' de ' + preguntas.length + '. Se borran al recargar o cerrar la página. No se envió nada.'
+      : 'No dejaste respuestas. Podés volver a las preguntas cuando querás.';
+    prepararMensaje();
+    return mostrar(fin);
+  }
+  const sentido = posicion < indice || !fin.hidden ? -1 : 1;
+  indice = posicion;
+  barra.value = indice + 1;
+  buscar('#paso').textContent = 'PREGUNTA ' + barra.value + ' DE ' + preguntas.length;
+  buscar('#pregunta').textContent = preguntas[indice];
+  campo.value = respuestas[indice];
+  rotulo();
+  mostrar(quiz, sentido);
+}
+
+buscar('#fin h2').id = 'gracias';
+campo.addEventListener('input', () => {
+  respuestas[indice] = campo.value;
+  rotulo();
+});
+buscar('#inicio').onclick = () => ir(indice);
+buscar('#atras').onclick = () => ir(indice - 1);
+siguiente.onclick = () => ir(indice + 1);
+buscar('#revisar').onclick = () => ir(preguntas.length - 1);
+carta.addEventListener('close', () => {
+  buscar('#inicio').textContent = indice ? 'Continuar →' : 'Empezar →';
+  mostrar(bienvenida);
+});
+
+const reducir = matchMedia('(prefers-reduced-motion: reduce)');
+function corazones(final = false) {
+  if (reducir.matches) return;
+  const capa = document.createElement('div');
+  capa.className = 'lluvia';
+  capa.setAttribute('aria-hidden','true');
+  const caja = document.querySelector('.sobre').getBoundingClientRect();
+  const contenedor = final ? fin : document.body;
+  contenedor.append(capa);
+  for (let i = 0; i < 12; i++) {
+    const corazon = document.createElement('span');
+    const lado = i % 2 ? 1 : -1;
+    const n = Math.floor(i / 2);
+    corazon.textContent = n % 2 ? '♡' : '♥';
+    corazon.style.fontSize = (14 + n % 3 * 5) + 'px';
+    corazon.style.left = final ? (lado < 0 ? '1%' : '94%') :
+      (caja.left + caja.width * (.5 + lado * (.12 + .058 * n))) + 'px';
+    corazon.style.top = final ? '85%' : (caja.top + caja.height * .35) + 'px';
+    capa.append(corazon);
+    const dx = lado * (final ? 4 : 28 + 7 * n);
+    const dy = final ? fin.clientHeight * .78 : caja.height * .98;
+    corazon.animate([
+      {opacity:0,transform:'translate(-50%,0) scale(.35)'},
+      {opacity:.82,offset:.3},
+      {opacity:0,transform:'translate(calc(-50% + ' + dx + 'px),-' + dy + 'px) rotate(' + lado * 24 + 'deg)'}
+    ],{duration:final ? 1600 : 980,delay:(final ? 80 : 150) + i * (final ? 65 : 25),easing:'ease-out'});
+  }
+  setTimeout(()=>capa.remove(),final ? 2500 : 1450);
+}
+function limpiarAdornos(){
+  document.querySelectorAll('.lluvia').forEach(capa=>capa.remove());
+}
+boton.addEventListener('click',()=>{
+  limpiarAdornos();
+  if (boton.getAttribute('aria-expanded') === 'true') corazones();
+});
+carta.addEventListener('close',limpiarAdornos);
+reducir.addEventListener('change',limpiarAdornos);
+function entrada(panel, sentido) {
+  limpiarAdornos();
+  if (reducir.matches || !carta.open) return;
+  const piezas = panel === quiz ? [buscar('#pregunta'),campo] : [panel];
+  for (const pieza of piezas) {
+    pieza.getAnimations().forEach(a=>a.cancel());
+    pieza.animate([{opacity:.25,transform:'translateX(' + sentido * 12 + 'px)'},{opacity:1,transform:'none'}],
+      {duration:290,easing:'ease-out'});
+  }
+  if (panel === fin) corazones(true);
+}
+
+
+
+function prepararMensaje() {
+  const partes = respuestas.flatMap((valor,i) =>
+    valor.trim() ? [preguntas[i] + '\n' + valor.trim()] : []);
+  buscar('#compartir').hidden = !partes.length;
+  buscar('details').open = false;
+  buscar('#aviso').textContent = '';
+  const mensaje = partes.length ? ['El arte de conocerte 💌', ...partes].join('\n\n') : '';
+  buscar('#mensaje').textContent = mensaje;
+  const enlace = buscar('#wa');
+  enlace.removeAttribute('href');
+  if (mensaje) {
+    const url = new URL('https://wa.me/');
+    url.searchParams.set('text', mensaje);
+    enlace.href = url.href;
+  }
+}
+
+buscar('#copiar').onclick = async () => {
+  const mensaje = buscar('#mensaje');
+  try {
+    await navigator.clipboard.writeText(mensaje.textContent);
+    buscar('#aviso').textContent = 'Mensaje copiado.';
+  } catch {
+    buscar('details').open = true;
+    const rango = document.createRange();
+    rango.selectNodeContents(mensaje);
+    const seleccion = window.getSelection();
+    seleccion.removeAllRanges();
+    seleccion.addRange(rango);
+    buscar('#aviso').textContent = 'Seleccioné el mensaje para que lo copiés.';
+  }
+};
